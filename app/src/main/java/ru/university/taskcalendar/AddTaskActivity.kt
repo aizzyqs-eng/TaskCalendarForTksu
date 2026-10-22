@@ -8,13 +8,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import androidx.lifecycle.ViewModelProvider
 
-// Простая форма добавления. Выбор даты через календарь-диалог появится на этапе 5.
 class AddTaskActivity : AppCompatActivity() {
+
+    private lateinit var viewModel: TaskViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,18 +24,23 @@ class AddTaskActivity : AppCompatActivity() {
             insets
         }
 
+        viewModel = ViewModelProvider(this)[TaskViewModel::class.java]
+
         val etTitle = findViewById<EditText>(R.id.etTitle)
         val etDescription = findViewById<EditText>(R.id.etDescription)
         val etDate = findViewById<EditText>(R.id.etDate)
         val btnSave = findViewById<Button>(R.id.btnSave)
 
-        etDate.setText(DateUtils.todayUi()) // по умолчанию — сегодня
+        // Подставляем сегодняшнюю дату только при первом открытии,
+        // чтобы после поворота экрана не затереть то, что ввёл пользователь
+        if (savedInstanceState == null) {
+            etDate.setText(DateUtils.todayUi())
+        }
 
         btnSave.setOnClickListener {
             val title = etTitle.text.toString().trim()
             val dbDate = DateUtils.toDb(etDate.text.toString())
 
-            // Проверка ввода
             if (title.isEmpty()) {
                 etTitle.error = getString(R.string.error_empty_title)
                 return@setOnClickListener
@@ -54,12 +57,10 @@ class AddTaskActivity : AppCompatActivity() {
             )
 
             btnSave.isEnabled = false
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) {
-                    AppDatabase.getInstance(this@AddTaskActivity).taskDao().insert(task)
-                }
-                Toast.makeText(this@AddTaskActivity, R.string.task_saved, Toast.LENGTH_SHORT).show()
-                finish() // возвращаемся к списку, он обновится в onResume
+            // Закрываем экран только ПОСЛЕ того, как задача записана в базу
+            viewModel.addTask(task) {
+                Toast.makeText(applicationContext, R.string.task_saved, Toast.LENGTH_SHORT).show()
+                finish()
             }
         }
 

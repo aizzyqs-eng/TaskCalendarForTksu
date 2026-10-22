@@ -9,14 +9,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import androidx.lifecycle.ViewModelProvider
 
 class TaskDetailActivity : AppCompatActivity() {
 
-    private lateinit var taskDao: TaskDao
+    private lateinit var viewModel: TaskViewModel
     private var currentTask: Task? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,39 +26,31 @@ class TaskDetailActivity : AppCompatActivity() {
             insets
         }
 
-        taskDao = AppDatabase.getInstance(this).taskDao()
+        viewModel = ViewModelProvider(this)[TaskViewModel::class.java]
         val taskId = intent.getIntExtra(EXTRA_TASK_ID, -1)
 
-        // Загружаем задачу из базы по id
-        lifecycleScope.launch {
-            val task = withContext(Dispatchers.IO) { taskDao.getById(taskId) }
+        // Подписка на одну задачу: при её изменении экран обновится сам
+        viewModel.task(taskId).observe(this) { task ->
             if (task == null) {
-                finish()
-                return@launch
+                finish() // задачи нет (например, её только что удалили)
+                return@observe
             }
             showTask(task)
         }
 
-        // UPDATE: переключаем статус «выполнена / не выполнена»
+        // Обновление: просто сообщаем ViewModel — экран перерисуется через observe
         findViewById<Button>(R.id.btnToggleDone).setOnClickListener {
-            val task = currentTask ?: return@setOnClickListener
-            val updated = task.copy(isDone = !task.isDone)
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) { taskDao.update(updated) }
-                showTask(updated)
-            }
+            currentTask?.let { viewModel.toggleDone(it) }
         }
 
-        // DELETE: удаление с подтверждением
         findViewById<Button>(R.id.btnDelete).setOnClickListener {
             val task = currentTask ?: return@setOnClickListener
             AlertDialog.Builder(this)
                 .setTitle(R.string.delete_title)
                 .setMessage(getString(R.string.delete_message, task.title))
                 .setPositiveButton(R.string.delete) { _, _ ->
-                    lifecycleScope.launch {
-                        withContext(Dispatchers.IO) { taskDao.delete(task) }
-                        Toast.makeText(this@TaskDetailActivity, R.string.task_deleted, Toast.LENGTH_SHORT).show()
+                    viewModel.deleteTask(task) {
+                        Toast.makeText(applicationContext, R.string.task_deleted, Toast.LENGTH_SHORT).show()
                         finish()
                     }
                 }

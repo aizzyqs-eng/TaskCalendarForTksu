@@ -5,10 +5,8 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
-// DAO (Data Access Object) — список операций, которые можно выполнять с таблицей.
-// Room сам генерирует код этих методов по аннотациям.
-// suspend — метод выполняется асинхронно (в корутине), не блокируя интерфейс.
 @Dao
 interface TaskDao {
 
@@ -21,12 +19,14 @@ interface TaskDao {
     @Delete
     suspend fun delete(task: Task)
 
+    // Flow — «живой» запрос: Room сам присылает новый результат
+    // при каждом изменении таблицы tasks. Поэтому suspend здесь не нужен.
     @Query("SELECT * FROM tasks ORDER BY date ASC")
-    suspend fun getAll(): List<Task>
+    fun observeAll(): Flow<List<Task>>
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    fun observeById(id: Int): Flow<Task?>
 
     @Query("SELECT * FROM tasks WHERE date = :date ORDER BY time ASC")
     suspend fun getByDate(date: String): List<Task>
-
-    @Query("SELECT * FROM tasks WHERE id = :id")
-    suspend fun getById(id: Int): Task?
 }
