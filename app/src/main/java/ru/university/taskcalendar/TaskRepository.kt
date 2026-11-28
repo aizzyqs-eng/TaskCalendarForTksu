@@ -18,5 +18,5 @@ class TaskRepository(private val taskDao: TaskDao) {
 
     suspend fun update(task: Task) = withContext(Dispatchers.IO) { taskDao.update(task) }
 
-    suspend fun delete(task: Task) = withContext(Dispatchers.IO) { taskDao.delete(task) }
+    suspend fun delete(id: Int) = withContext(Dispatchers.IO) { taskDao.delete(id) }
 }

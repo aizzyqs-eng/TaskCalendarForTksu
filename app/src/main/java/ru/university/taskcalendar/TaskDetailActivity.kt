@@ -3,9 +3,7 @@ package ru.university.taskcalendar
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -45,17 +43,7 @@ class TaskDetailActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnDelete).setOnClickListener {
             val task = currentTask ?: return@setOnClickListener
-            AlertDialog.Builder(this)
-                .setTitle(R.string.delete_title)
-                .setMessage(getString(R.string.delete_message, task.title))
-                .setPositiveButton(R.string.delete) { _, _ ->
-                    viewModel.deleteTask(task) {
-                        Toast.makeText(applicationContext, R.string.task_deleted, Toast.LENGTH_SHORT).show()
-                        finish()
-                    }
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            DeleteTaskDialog.newInstance(task).show(supportFragmentManager, "deleteTask")
         }
 
         findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
@@ -64,8 +52,9 @@ class TaskDetailActivity : AppCompatActivity() {
     private fun showTask(task: Task) {
         currentTask = task
         findViewById<TextView>(R.id.tvDetailTitle).text = task.title
-        findViewById<TextView>(R.id.tvDetailDate).text =
-            getString(R.string.label_date, DateUtils.toUi(task.date))
+        val date = DateUtils.toUi(task.date)
+        val schedule = task.time?.let { getString(R.string.date_and_time, date, it) } ?: date
+        findViewById<TextView>(R.id.tvDetailDate).text = getString(R.string.label_date, schedule)
         findViewById<TextView>(R.id.tvDetailStatus).setText(
             if (task.isDone) R.string.status_done else R.string.status_not_done
         )

@@ -9,12 +9,18 @@
     <string name="title_add_task">Новая задача</string>
     <string name="hint_title">Название</string>
     <string name="hint_description">Описание</string>
-    <string name="hint_date">Дата (ДД.ММ.ГГГГ)</string>
+    <string name="title_edit_task">Редактирование задачи</string>
+    <string name="choose_time">Выбрать время</string>
+    <string name="label_time">Время: %1$s</string>
+    <string name="clear_time">Убрать время</string>
+    <string name="completed_task">Задача выполнена</string>
     <string name="save">Сохранить</string>
     <string name="task_saved">Задача сохранена</string>
     <string name="error_empty_title">Введите название</string>
-    <string name="error_bad_date">Формат даты: ДД.ММ.ГГГГ</string>
+    <string name="save_failed">Не удалось сохранить задачу. Попробуйте ещё раз.</string>
 
+    <string name="task_details_for">Открыть детали задачи «%1$s»</string>
+    <string name="date_and_time">%1$s, %2$s</string>
     <string name="title_task_detail">Детали задачи</string>
     <string name="label_date">Дата: %1$s</string>
     <string name="mark_done">Отметить выполненной</string>

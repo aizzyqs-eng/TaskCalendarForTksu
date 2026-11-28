@@ -1,8 +1,10 @@
 package ru.university.taskcalendar
 
 import android.app.Application
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
@@ -25,23 +27,37 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     fun task(id: Int): LiveData<Task?> =
         currentTask ?: repository.observeTask(id).asLiveData().also { currentTask = it }
 
-    // viewModelScope — корутины автоматически отменяются, когда ViewModel уничтожается.
-    // onDone вызывается после завершения записи — например, чтобы закрыть экран.
-    fun addTask(task: Task, onDone: () -> Unit = {}) {
+    enum class SaveState { IDLE, SAVING, SAVED, FAILED }
+
+    private val editorSaveState = MutableLiveData(SaveState.IDLE)
+    val saveState: LiveData<SaveState> = editorSaveState
+
+    fun addTask(task: Task) = save { repository.insert(task) }
+
+    fun updateTask(task: Task) = save { repository.update(task) }
+
+    // Результат записи получает текущий экран, даже если Activity успела пересоздаться.
+    private fun save(write: suspend () -> Unit) {
+        if (editorSaveState.value == SaveState.SAVING) return
+        editorSaveState.value = SaveState.SAVING
         viewModelScope.launch {
-            repository.insert(task)
-            onDone()
+            editorSaveState.value = try {
+                write()
+                SaveState.SAVED
+            } catch (error: SQLiteException) {
+                SaveState.FAILED
+            }
         }
     }
 
-    fun updateTask(task: Task) {
-        viewModelScope.launch { repository.update(task) }
+    fun clearSaveError() {
+        editorSaveState.value = SaveState.IDLE
     }
 
-    fun deleteTask(task: Task, onDone: () -> Unit = {}) {
+    fun deleteTask(id: Int, onDeleted: () -> Unit) {
         viewModelScope.launch {
-            repository.delete(task)
-            onDone()
+            repository.delete(id)
+            onDeleted()
         }
     }
 

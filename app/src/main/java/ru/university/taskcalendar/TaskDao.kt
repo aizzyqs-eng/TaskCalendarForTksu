@@ -1,7 +1,6 @@
 package ru.university.taskcalendar
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -16,8 +15,8 @@ interface TaskDao {
     @Update
     suspend fun update(task: Task)
 
-    @Delete
-    suspend fun delete(task: Task)
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun delete(id: Int)
 
     // Flow — «живой» запрос: Room сам присылает новый результат
     // при каждом изменении таблицы tasks. Поэтому suspend здесь не нужен.
