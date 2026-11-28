@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.textfield.TextInputLayout
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeParseException
 
 class AddEditTaskActivity : AppCompatActivity() {
 
@@ -45,7 +46,13 @@ class AddEditTaskActivity : AppCompatActivity() {
         doneField = findViewById(R.id.cbDone)
         val taskId = intent.getIntExtra(EXTRA_TASK_ID, 0)
         val fields = findViewById<View>(R.id.editorFields)
-        date = savedInstanceState?.getString(KEY_DATE)?.let(LocalDate::parse) ?: LocalDate.now()
+        val initialDate = if (taskId == 0) intent.getStringExtra(EXTRA_DATE) else null
+        val draftDate = savedInstanceState?.getString(KEY_DATE) ?: initialDate
+        date = try {
+            draftDate?.let(LocalDate::parse) ?: LocalDate.now()
+        } catch (error: DateTimeParseException) {
+            LocalDate.now()
+        }
         time = savedInstanceState?.getString(KEY_TIME)?.let(LocalTime::parse)
         draftReady = savedInstanceState?.getBoolean(KEY_DRAFT_READY) == true || taskId == 0
         fields.isVisible = draftReady
@@ -143,6 +150,7 @@ class AddEditTaskActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_TASK_ID = "extra_task_id"
+        const val EXTRA_DATE = "extra_date"
         private const val KEY_DATE = "selected_date"
         private const val KEY_TIME = "selected_time"
         private const val KEY_DRAFT_READY = "draft_ready"

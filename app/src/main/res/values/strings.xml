@@ -1,10 +1,8 @@
 <resources>
     <string name="app_name">Календарь задач</string>
-    <string name="header_tasks">Мои задачи</string>
     <string name="status_done">Выполнена</string>
     <string name="status_not_done">Не выполнена</string>
     <string name="add_task">Добавить задачу</string>
-    <string name="empty_tasks">Задач пока нет.\nНажмите «+», чтобы добавить.</string>
 
     <string name="title_add_task">Новая задача</string>
     <string name="hint_title">Название</string>

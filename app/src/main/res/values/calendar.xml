@@ -1,0 +1,14 @@
+<resources>
+    <string name="calendar_previous_month">Предыдущий месяц</string>
+    <string name="calendar_next_month">Следующий месяц</string>
+    <string name="calendar_empty_day">На этот день задач нет</string>
+    <string name="calendar_day_today">%1$s, сегодня</string>
+    <string name="calendar_day_has_tasks">%1$s, есть задачи</string>
+
+    <style name="CalendarMonthButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+    </style>
+</resources>

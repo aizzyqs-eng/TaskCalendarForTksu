@@ -26,6 +26,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     fun observeById(id: Int): Flow<Task?>
 
-    @Query("SELECT * FROM tasks WHERE date = :date ORDER BY time ASC")
-    suspend fun getByDate(date: String): List<Task>
+    @Query("SELECT * FROM tasks WHERE date = :date ORDER BY time ASC, id ASC")
+    fun observeByDate(date: String): Flow<List<Task>>
+
+    @Query("SELECT DISTINCT date FROM tasks WHERE date >= :firstDay AND date < :nextMonth ORDER BY date")
+    fun observeDatesWithTasks(firstDay: String, nextMonth: String): Flow<List<String>>
 }
