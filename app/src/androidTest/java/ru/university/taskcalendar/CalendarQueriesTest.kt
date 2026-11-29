@@ -21,7 +21,7 @@ class CalendarQueriesTest {
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         try {
             val dao = database.taskDao()
-            val repository = TaskRepository(dao)
+            val repository = TaskRepository(dao, TaskReminders(context))
             val first = LocalDate.of(2028, 2, 1)
             val last = LocalDate.of(2028, 2, 29)
             val task = Task(title = "Утро", description = "", date = last.toString(), time = "08:15")

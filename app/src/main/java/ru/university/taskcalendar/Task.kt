@@ -13,6 +13,6 @@ data class Task(
     val title: String,
     val description: String,
     val date: String,           // хранится в формате "yyyy-MM-dd", например "2026-10-06"
-    val time: String? = null,   // "HH:mm"; понадобится для напоминаний (этап 7)
+    val time: String? = null,   // "HH:mm"; время напоминания по местным часам
     val isDone: Boolean = false
 )

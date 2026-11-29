@@ -1,6 +1,10 @@
 package ru.university.taskcalendar
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
@@ -16,8 +20,10 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.textfield.TextInputLayout
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeParseException
 
 class AddEditTaskActivity : AppCompatActivity() {
@@ -26,6 +32,7 @@ class AddEditTaskActivity : AppCompatActivity() {
     private lateinit var titleField: EditText
     private lateinit var descriptionField: EditText
     private lateinit var doneField: CheckBox
+    private lateinit var reminders: TaskReminders
     private var date = LocalDate.now()
     private var time: LocalTime? = null
     private var draftReady = false
@@ -40,10 +47,12 @@ class AddEditTaskActivity : AppCompatActivity() {
             insets
         }
 
+        reminders = TaskReminders(this)
         viewModel = ViewModelProvider(this)[TaskViewModel::class.java]
         titleField = findViewById(R.id.etTitle)
         descriptionField = findViewById(R.id.etDescription)
         doneField = findViewById(R.id.cbDone)
+        doneField.setOnCheckedChangeListener { _, _ -> showReminderState() }
         val taskId = intent.getIntExtra(EXTRA_TASK_ID, 0)
         val fields = findViewById<View>(R.id.editorFields)
         val initialDate = if (taskId == 0) intent.getStringExtra(EXTRA_DATE) else null
@@ -133,6 +142,11 @@ class AddEditTaskActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        showReminderState()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         // Поля текста и флажок Android восстанавливает по id. Дату и время храним отдельно.
@@ -146,6 +160,42 @@ class AddEditTaskActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnTime).text = time?.let { getString(R.string.label_time, it.toString()) }
             ?: getString(R.string.choose_time)
         findViewById<Button>(R.id.btnClearTime).isVisible = time != null
+        showReminderState()
+    }
+
+    private fun showReminderState() {
+        val hint = findViewById<TextView>(R.id.tvReminderHint)
+        val settings = findViewById<Button>(R.id.btnReminderSettings)
+        hint.isVisible = !doneField.isChecked
+        settings.isVisible = false
+        if (doneField.isChecked) return
+
+        val selectedTime = time
+        val message = when {
+            selectedTime == null -> R.string.reminder_choose_time
+            !date.atTime(selectedTime).atZone(ZoneId.systemDefault()).toInstant().isAfter(Instant.now()) -> R.string.reminder_time_passed
+            !reminders.notificationsEnabled() -> {
+                settings.isVisible = true
+                settings.setText(R.string.reminder_notification_settings)
+                settings.setOnClickListener {
+                    startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+                R.string.reminder_notifications_off
+            }
+            Build.VERSION.SDK_INT in Build.VERSION_CODES.S..Build.VERSION_CODES.S_V2 &&
+                    !reminders.canScheduleExact() -> {
+                settings.isVisible = true
+                settings.setText(R.string.reminder_exact_settings)
+                settings.setOnClickListener {
+                    startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.fromParts("package", packageName, null)))
+                }
+                R.string.reminder_inexact
+            }
+            else -> R.string.reminder_scheduled_on_save
+        }
+        hint.setText(message)
     }
 
     companion object {

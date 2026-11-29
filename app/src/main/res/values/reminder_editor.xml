@@ -1,0 +1,9 @@
+<resources>
+    <string name="reminder_choose_time">Выберите время, чтобы получить напоминание.</string>
+    <string name="reminder_time_passed">Это время уже прошло. Задачу можно сохранить без напоминания.</string>
+    <string name="reminder_notifications_off">Уведомления выключены. Задачу можно сохранить и включить уведомления до назначенного времени.</string>
+    <string name="reminder_inexact">Android может задержать напоминание. Для доставки в выбранную минуту разрешите точные напоминания.</string>
+    <string name="reminder_scheduled_on_save">После сохранения напоминание придёт в выбранное время.</string>
+    <string name="reminder_notification_settings">Настроить уведомления</string>
+    <string name="reminder_exact_settings">Разрешить точные напоминания</string>
+</resources>

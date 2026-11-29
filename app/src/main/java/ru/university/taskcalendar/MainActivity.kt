@@ -1,11 +1,16 @@
 package ru.university.taskcalendar
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -20,6 +25,7 @@ import java.time.format.DateTimeFormatter
 class MainActivity : AppCompatActivity() {
 
     private lateinit var viewModel: TaskViewModel
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,6 +101,17 @@ class MainActivity : AppCompatActivity() {
             calendar.showMonth(date, state.markedDates)
             if (state.tasksLoaded) adapter.submitList(state.tasks)
             tvEmpty.isVisible = state.tasksLoaded && state.tasks.isEmpty()
+        }
+        requestNotificationPermissionOnFirstLaunch()
+    }
+
+    private fun requestNotificationPermissionOnFirstLaunch() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val preferences = getSharedPreferences("reminders", MODE_PRIVATE)
+        if (preferences.getBoolean("notification_permission_checked", false)) return
+        preferences.edit { putBoolean("notification_permission_checked", true) }
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

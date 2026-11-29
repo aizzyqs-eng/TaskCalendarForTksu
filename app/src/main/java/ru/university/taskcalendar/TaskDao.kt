@@ -26,6 +26,12 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     fun observeById(id: Int): Flow<Task?>
 
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    suspend fun getById(id: Int): Task?
+
+    @Query("SELECT * FROM tasks WHERE isDone = 0 AND time IS NOT NULL AND date >= :today")
+    suspend fun getReminderCandidates(today: String): List<Task>
+
     @Query("SELECT * FROM tasks WHERE date = :date ORDER BY time ASC, id ASC")
     fun observeByDate(date: String): Flow<List<Task>>
 

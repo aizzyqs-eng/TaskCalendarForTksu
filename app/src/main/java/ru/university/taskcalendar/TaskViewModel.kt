@@ -26,7 +26,7 @@ data class CalendarState(
 // передаёт сюда действия пользователя.
 class TaskViewModel(application: Application, savedState: SavedStateHandle) : AndroidViewModel(application) {
 
-    private val repository = TaskRepository(AppDatabase.getInstance(application).taskDao())
+    private val repository = (application as CalendarApplication).repository
 
     // LiveData — наблюдаемый контейнер: все подписчики (экраны)
     // автоматически получают новый список при изменении базы
