@@ -26,13 +26,47 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/dayDivider" />
 
+    <LinearLayout
+        android:id="@+id/taskControls"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvDayHeading">
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/searchTasks"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:minWidth="0dp"
+            app:iconifiedByDefault="false"
+            app:queryHint="@string/task_search_hint" />
+
+        <ImageButton
+            android:id="@+id/btnSort"
+            style="@style/CalendarMonthButton"
+            android:contentDescription="@string/task_sort"
+            android:src="@drawable/ic_task_sort" />
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            style="@style/CalendarMonthButton"
+            android:contentDescription="@string/task_settings"
+            android:src="@drawable/ic_task_settings" />
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvTasks"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:paddingBottom="88dp"
-        app:layout_constraintTop_toBottomOf="@id/tvDayHeading"
+        app:layout_constraintTop_toBottomOf="@id/taskControls"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -47,7 +81,7 @@
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/tvDayHeading"
+        app:layout_constraintTop_toBottomOf="@id/taskControls"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 

@@ -1,0 +1,11 @@
+<resources>
+    <string name="task_search_hint">Поиск задач</string>
+    <string name="task_search_empty">По вашему запросу задач не найдено</string>
+    <string name="task_settings">Настройки</string>
+    <string name="task_theme_light">Светлая тема</string>
+    <string name="task_theme_dark">Тёмная тема</string>
+    <string name="task_sort">Сортировка задач</string>
+    <string name="task_sort_date">По дате</string>
+    <string name="task_sort_title">По алфавиту</string>
+    <string name="task_sort_undone">Сначала невыполненные</string>
+</resources>
